@@ -1,0 +1,787 @@
+<  <!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบสอบถามความพึงพอใจต่อระบบคัดกรองโรค</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Sarabun', sans-serif; background-color: #f0f4ff; }
+
+        /* ===== NAV ===== */
+        .nav-glass {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #06b6d4 100%);
+            box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+        }
+
+        /* ===== RADIO BUTTONS ===== */
+        .radio-btn input[type="radio"] { display: none; }
+        .radio-btn label {
+            display: block; padding: 10px 15px;
+            background-color: #ffffff; border: 1.5px solid #d1d5db;
+            border-radius: 0.5rem; cursor: pointer;
+            transition: all 0.2s; text-align: center;
+        }
+        .radio-btn input[type="radio"]:checked + label {
+            background: linear-gradient(135deg,#2563eb,#06b6d4);
+            color: white; border-color: transparent;
+            box-shadow: 0 4px 12px rgba(37,99,235,0.35);
+        }
+        .radio-btn label:hover { border-color: #2563eb; }
+
+        /* ===== LIKERT ===== */
+        .likert-group { display: flex; gap: 5px; justify-content: flex-end; }
+        .likert-btn input[type="radio"] { display: none; }
+        .likert-btn label {
+            display: flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            background-color: #f8fafc; border: 1px solid #cbd5e1;
+            border-radius: 50%; cursor: pointer; font-weight: bold; transition: all 0.2s;
+        }
+        .likert-btn input[type="radio"]:checked + label {
+            background: linear-gradient(135deg,#10b981,#06b6d4);
+            color: white; border-color: transparent; transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(16,185,129,0.4);
+        }
+        .likert-btn label:hover { background-color: #e2e8f0; }
+
+        /* ===== LOADER ===== */
+        .loader {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
+        /* ===== DASHBOARD SPECIFIC ===== */
+        .dash-card {
+            background: white;
+            border-radius: 1.25rem;
+            box-shadow: 0 8px 32px rgba(59,130,246,0.10);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+            position: relative;
+        }
+        .dash-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 40px rgba(59,130,246,0.18);
+        }
+        .dash-card-icon {
+            position: absolute; top: 16px; right: 16px;
+            width: 52px; height: 52px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; opacity: 0.18;
+        }
+        .stat-row { transition: background 0.15s; }
+        .stat-row:hover { background: #f0f9ff; }
+
+        .section-badge {
+            background: linear-gradient(90deg,#2563eb,#06b6d4);
+            color: white; border-radius: 0.5rem;
+            padding: 0.5rem 1rem; font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .demo-card {
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(59,130,246,0.08);
+            border: none;
+        }
+        .demo-card-header {
+            background: linear-gradient(90deg,#2563eb,#06b6d4);
+            color: white; font-weight: 700;
+            padding: 0.6rem 1rem; font-size: 0.95rem;
+        }
+        .demo-table tr:hover td { background: #eff6ff; }
+
+        .progress-bar-wrap { background:#e2e8f0; border-radius:99px; height:7px; overflow:hidden; }
+        .progress-bar-fill { border-radius:99px; height:100%; transition:width 0.7s cubic-bezier(.4,0,.2,1); }
+
+        .gauge-label {
+            font-size: 2.6rem; font-weight: 800; line-height: 1;
+        }
+
+        .dash-header-bg {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 60%, #06b6d4 100%);
+            border-radius: 1.25rem;
+            padding: 2rem 2.5rem;
+            color: white;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .dash-header-bg::before {
+            content:'';
+            position:absolute; top:-60px; right:-60px;
+            width:220px; height:220px; border-radius:50%;
+            background:rgba(255,255,255,0.07);
+        }
+        .dash-header-bg::after {
+            content:'';
+            position:absolute; bottom:-80px; right:80px;
+            width:160px; height:160px; border-radius:50%;
+            background:rgba(255,255,255,0.05);
+        }
+
+        .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1.25rem; }
+
+        .interp-badge {
+            display:inline-block; padding:2px 14px; border-radius:99px;
+            font-size:0.82rem; font-weight:700; letter-spacing:0.03em;
+        }
+        .interp-มากที่สุด  { background:#d1fae5; color:#065f46; }
+        .interp-มาก        { background:#dbeafe; color:#1e40af; }
+        .interp-ปานกลาง   { background:#fef9c3; color:#854d0e; }
+        .interp-น้อย       { background:#ffedd5; color:#9a3412; }
+        .interp-น้อยที่สุด { background:#fee2e2; color:#991b1b; }
+
+        .hide { display: none !important; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- ===== NAV ===== -->
+    <nav class="nav-glass text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-notes-medical text-2xl mr-3"></i>
+                    <span class="font-bold text-lg hidden sm:block">ระบบเก็บข้อมูลวิจัย</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="switchView('form')" class="hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-lg transition text-sm sm:text-base">
+                        <i class="fa-solid fa-file-signature mr-1"></i> ทำแบบสอบถาม
+                    </button>
+                    <button onclick="switchView('dashboard')" class="hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-lg transition text-sm sm:text-base">
+                        <i class="fa-solid fa-chart-pie mr-1"></i> Dashboard
+                    </button>
+                    <button onclick="showAdminLogin()" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-3 py-2 rounded-lg transition text-sm sm:text-base">
+                        <i class="fa-solid fa-user-shield mr-1"></i> Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== MAIN ===== -->
+    <div class="max-w-5xl mx-auto px-4 py-8">
+
+        <!-- ======================= 1. FORM VIEW ======================= -->
+        <div id="view-form">
+            <div class="bg-white rounded-xl shadow-lg p-6 sm:p-10 mb-8 border-t-4 border-blue-600">
+                <h1 class="text-2xl sm:text-3xl font-bold text-center text-blue-800 mb-2">แบบสอบถามความพึงพอใจต่อการใช้งานระบบ</h1>
+                <p class="text-center font-semibold mb-4 text-gray-700">
+                    งานวิจัยเรื่อง การพัฒนาระบบคัดกรองโรคเบาหวานและความดันโลหิตสูงโดยใช้ปัญญาประดิษฐ์และแพลตฟอร์มออนไลน์<br>
+                    ในโรงพยาบาลส่งเสริมสุขภาพตำบลบึงเนียม อำเภอเมือง จังหวัดขอนแก่น
+                </p>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6 text-sm text-gray-600">
+                    <strong>คำชี้แจง:</strong> แบบสอบถามฉบับนี้จัดทำขึ้นเพื่อประเมินความพึงพอใจ ข้อมูลที่ได้รับจะนำไปใช้เพื่อการวิจัยและพัฒนาระบบเท่านั้น โดยจะเก็บรักษาข้อมูลเป็นความลับ กรุณาเลือกคำตอบที่ตรงกับความเป็นจริงมากที่สุด
+                </div>
+
+                <form id="researchForm" onsubmit="submitForm(event)">
+                    <input type="hidden" id="recordId" name="id" value="">
+                    
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">
+                        <i class="fa-solid fa-user mr-2 text-blue-600"></i>ส่วนที่ 1 ข้อมูลทั่วไปของผู้ตอบแบบสอบถาม
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="block font-semibold mb-3">เพศ <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="radio-btn"><input type="radio" name="gender" id="g1" value="ชาย" required><label for="g1">ชาย</label></div>
+                                <div class="radio-btn"><input type="radio" name="gender" id="g2" value="หญิง"><label for="g2">หญิง</label></div>
+                                <div class="radio-btn"><input type="radio" name="gender" id="g3" value="อื่นๆ"><label for="g3">อื่นๆ</label></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="block font-semibold mb-3">อายุ <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <div class="radio-btn"><input type="radio" name="age" id="a1" value="ต่ำกว่า 20 ปี" required><label for="a1">&lt; 20 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="age" id="a2" value="20-30 ปี"><label for="a2">20–30 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="age" id="a3" value="31-40 ปี"><label for="a3">31–40 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="age" id="a4" value="41-50 ปี"><label for="a4">41–50 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="age" id="a5" value="51-60 ปี"><label for="a5">51–60 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="age" id="a6" value="มากกว่า 60 ปี"><label for="a6">&gt; 60 ปี</label></div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="block font-semibold mb-3">สถานะผู้ใช้งาน <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2 mb-2">
+                                <div class="radio-btn"><input type="radio" name="status" id="s1" value="อสม." required onchange="toggleOtherStatus()"><label for="s1">อสม.</label></div>
+                                <div class="radio-btn"><input type="radio" name="status" id="s2" value="เจ้าหน้าที่สาธารณสุข" onchange="toggleOtherStatus()"><label for="s2">เจ้าหน้าที่ฯ</label></div>
+                                <div class="radio-btn"><input type="radio" name="status" id="s3" value="ประชาชนทั่วไป" onchange="toggleOtherStatus()"><label for="s3">ประชาชน</label></div>
+                                <div class="radio-btn"><input type="radio" name="status" id="s4" value="อื่นๆ" onchange="toggleOtherStatus()"><label for="s4">อื่นๆ</label></div>
+                            </div>
+                            <input type="text" id="status_other" name="status_other" placeholder="โปรดระบุสถานะอื่นๆ..." class="w-full mt-2 p-2 border border-gray-300 rounded-md hide">
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <label class="block font-semibold mb-3">ประสบการณ์ใช้งานระบบดิจิทัลด้านสุขภาพ <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="radio-btn"><input type="radio" name="experience" id="e1" value="น้อยกว่า 1 ปี" required><label for="e1">&lt; 1 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="experience" id="e2" value="1-3 ปี"><label for="e2">1–3 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="experience" id="e3" value="4-5 ปี"><label for="e3">4–5 ปี</label></div>
+                                <div class="radio-btn"><input type="radio" name="experience" id="e4" value="มากกว่า 5 ปี"><label for="e4">&gt; 5 ปี</label></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-end border-b-2 border-gray-200 pb-2 mb-4">
+                        <h2 class="text-xl font-bold text-gray-800"><i class="fa-solid fa-star mr-2 text-blue-600"></i>ส่วนที่ 2 แบบประเมินความพึงพอใจ</h2>
+                        <span class="text-sm text-gray-500 hidden sm:block">5=มากที่สุด, 4=มาก, 3=ปานกลาง, 2=น้อย, 1=น้อยที่สุด</span>
+                    </div>
+                    <div id="questions-container" class="mb-8"></div>
+
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">
+                        <i class="fa-solid fa-comment-dots mr-2 text-blue-600"></i>ส่วนที่ 3 ข้อเสนอแนะเพิ่มเติม
+                    </h2>
+                    <div class="space-y-4 mb-8">
+                        <div>
+                            <label class="block font-semibold mb-2">จุดเด่นของระบบ</label>
+                            <textarea name="strength" rows="2" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-2">ปัญหา/อุปสรรคในการใช้งาน</label>
+                            <textarea name="problem" rows="2" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-2">ข้อเสนอแนะเพิ่มเติมเพื่อพัฒนาระบบ</label>
+                            <textarea name="suggestion" rows="2" class="w-full p-3 border border-gray-300 rounded-lg" placeholder="พิมพ์คำตอบของคุณที่นี่..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="text-center border-t pt-6">
+                        <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transform transition hover:scale-105 text-lg w-full sm:w-auto">
+                            <i class="fa-solid fa-paper-plane mr-2"></i> <span id="submitBtnText">บันทึกข้อมูลแบบสอบถาม</span>
+                        </button>
+                        <button type="button" id="cancelEditBtn" onclick="cancelEdit()" class="hide mt-4 text-gray-500 hover:text-gray-700 underline w-full">ยกเลิกการแก้ไข</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ======================= 2. DASHBOARD VIEW ======================= -->
+        <div id="view-dashboard" class="hide">
+
+            <!-- Header Banner -->
+            <div class="dash-header-bg">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center relative z-10">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1">
+                            <div class="bg-white bg-opacity-20 rounded-xl p-2">
+                                <i class="fa-solid fa-chart-line text-2xl"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-extrabold tracking-tight">Dashboard วิเคราะห์ข้อมูลวิจัย</h1>
+                                <p class="text-blue-100 text-sm">ระบบคัดกรองโรคเบาหวานและความดันโลหิตสูง AI · รพ.สต.บึงเนียม</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="loadDashboardData()"
+                        class="mt-4 sm:mt-0 flex items-center gap-2 bg-white bg-opacity-20 hover:bg-opacity-30 text-white font-semibold px-5 py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-sync text-sm"></i> รีเฟรชข้อมูล
+                    </button>
+                </div>
+            </div>
+
+            <!-- Loader -->
+            <div id="dashboard-loader" class="flex flex-col items-center justify-center py-16">
+                <div class="loader mb-4" style="border-top-color:#3b82f6;"></div>
+                <p class="text-gray-500 font-medium">กำลังดึงข้อมูลและวิเคราะห์...</p>
+            </div>
+
+            <div id="dashboard-content" class="hide">
+
+                <!-- KPI Cards -->
+                <div class="kpi-grid mb-8">
+
+                    <!-- Total -->
+                    <div class="dash-card p-6">
+                        <div class="dash-card-icon bg-blue-100 text-blue-500"><i class="fa-solid fa-users"></i></div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">ผู้ตอบทั้งหมด</p>
+                        <p class="gauge-label text-blue-600" id="dash-total">0</p>
+                        <p class="text-gray-400 text-sm mt-1">คน</p>
+                        <div class="mt-3 h-1 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400"></div>
+                    </div>
+
+                    <!-- Mean -->
+                    <div class="dash-card p-6">
+                        <div class="dash-card-icon bg-emerald-100 text-emerald-500"><i class="fa-solid fa-star-half-stroke"></i></div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">ความพึงพอใจ (Mean)</p>
+                        <p class="gauge-label text-emerald-500" id="dash-mean">–</p>
+                        <p class="text-sm font-bold mt-1" id="dash-interp">–</p>
+                        <div class="mt-3 h-1 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400"></div>
+                    </div>
+
+                    <!-- SD -->
+                    <div class="dash-card p-6">
+                        <div class="dash-card-icon bg-purple-100 text-purple-500"><i class="fa-solid fa-wave-square"></i></div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">SD (ส่วนเบี่ยงเบน)</p>
+                        <p class="gauge-label text-purple-500" id="dash-sd">–</p>
+                        <p class="text-gray-400 text-sm mt-1">ค่าเบี่ยงเบนมาตรฐาน</p>
+                        <div class="mt-3 h-1 rounded-full bg-gradient-to-r from-purple-400 to-pink-400"></div>
+                    </div>
+
+                    <!-- Main User -->
+                    <div class="dash-card p-6">
+                        <div class="dash-card-icon bg-orange-100 text-orange-500"><i class="fa-solid fa-person-circle-check"></i></div>
+                        <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">กลุ่มผู้ใช้หลัก</p>
+                        <p class="text-2xl font-extrabold text-orange-500 mt-2 leading-tight" id="dash-main-user">–</p>
+                        <div class="mt-3 h-1 rounded-full bg-gradient-to-r from-orange-400 to-amber-400"></div>
+                    </div>
+                </div>
+
+                <!-- Section Divider -->
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-1.5 h-7 rounded-full bg-gradient-to-b from-blue-500 to-cyan-400"></div>
+                    <h3 class="text-lg font-extrabold text-gray-700">ส่วนที่ 1 · ข้อมูลทั่วไป (ความถี่และร้อยละ)</h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-10" id="demographic-tables"></div>
+
+                <!-- Section Divider -->
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-1.5 h-7 rounded-full bg-gradient-to-b from-emerald-500 to-teal-400"></div>
+                    <h3 class="text-lg font-extrabold text-gray-700">ส่วนที่ 2 · ระดับความพึงพอใจ (ค่าเฉลี่ยและ SD)</h3>
+                </div>
+
+                <div class="dash-card overflow-hidden mb-8">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr style="background:linear-gradient(90deg,#1e40af,#0ea5e9);">
+                                <th class="py-3 px-4 text-white text-center w-12 text-sm">ข้อ</th>
+                                <th class="py-3 px-4 text-white text-left text-sm">รายการประเมิน</th>
+                                <th class="py-3 px-4 text-white text-center w-20 text-sm">Mean</th>
+                                <th class="py-3 px-4 text-white text-center w-20 text-sm">SD</th>
+                                <th class="py-3 px-4 text-white text-center w-36 text-sm hidden sm:table-cell">แผนภาพ</th>
+                                <th class="py-3 px-4 text-white text-center w-28 text-sm">แปลผล</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stat-table-body"></tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ======================= 3. ADMIN VIEW ======================= -->
+        <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-center items-center hide">
+            <div class="bg-white p-8 rounded-2xl shadow-2xl w-96 max-w-full">
+                <h2 class="text-2xl font-bold text-center mb-6"><i class="fa-solid fa-lock text-gray-400 mr-2"></i>เข้าสู่ระบบ Admin</h2>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Username</label>
+                    <input type="text" id="login-user" class="w-full p-3 border rounded-lg" placeholder="admin">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 mb-2">Password</label>
+                    <input type="password" id="login-pass" class="w-full p-3 border rounded-lg" placeholder="1234">
+                </div>
+                <div class="flex justify-between">
+                    <button onclick="document.getElementById('login-modal').classList.add('hide')" class="text-gray-500 hover:text-gray-700">ยกเลิก</button>
+                    <button onclick="checkLogin()" class="bg-blue-700 text-white px-6 py-2 rounded-lg hover:bg-blue-800">Login</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-admin" class="hide">
+            <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-users-cog mr-2"></i> จัดการข้อมูลผู้เข้าร่วมวิจัย</h1>
+                    <button onclick="logoutAdmin()" class="bg-red-100 text-red-700 px-4 py-2 rounded hover:bg-red-200"><i class="fa-solid fa-sign-out-alt mr-1"></i> ออกจากระบบ</button>
+                </div>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                    <p class="text-sm text-yellow-700"><strong>คำแนะนำ:</strong> คลิกที่แถวข้อมูลเพื่อนำข้อมูลกลับไปยังฟอร์มสำหรับการแก้ไข/เติมค่า Missing</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-300 text-sm">
+                        <thead class="bg-gray-800 text-white">
+                            <tr>
+                                <th class="py-3 px-4 text-left">Timestamp</th>
+                                <th class="py-3 px-4 text-left">สถานะ</th>
+                                <th class="py-3 px-4 text-left">เพศ</th>
+                                <th class="py-3 px-4 text-left">อายุ</th>
+                                <th class="py-3 px-4 text-center">ตอบครบ (ข้อ)</th>
+                                <th class="py-3 px-4 text-center">จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-gray-200"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="submit-overlay" class="fixed inset-0 bg-black bg-opacity-60 z-50 flex flex-col justify-center items-center hide">
+        <div class="loader mb-4"></div>
+        <p class="text-white text-xl font-bold" id="submit-text">กำลังบันทึกข้อมูล...</p>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="fixed bottom-5 right-5 bg-green-500 text-white px-6 py-3 rounded-xl shadow-xl transform transition-transform translate-y-20 opacity-0 z-50">
+        <i class="fa-solid fa-check-circle mr-2"></i> <span id="notify-msg">สำเร็จ!</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. CONFIGURATION
+        // ==========================================
+        const scriptUrl = 'https://script.google.com/macros/s/AKfycbyjCQD-oMYjkD-Y8bbyAOfMXW35Zvj44vmfLij9jGWKjpeZWfXZYPLR-QfFlCMzBt1sTg/exec';
+        let allData = [];
+
+        const questionsList = [
+            { id:'q1',  section:1, text:'ระบบมีรูปแบบสวยงามและเหมาะสม' },
+            { id:'q2',  section:1, text:'เมนูและฟังก์ชันใช้งานเข้าใจง่าย' },
+            { id:'q3',  section:1, text:'ระบบสามารถใช้งานผ่านโทรศัพท์มือถือได้สะดวก' },
+            { id:'q4',  section:1, text:'การบันทึกข้อมูลทำได้รวดเร็ว' },
+            { id:'q5',  section:1, text:'ระบบมีความเสถียร ไม่เกิดปัญหาระหว่างใช้งาน' },
+            { id:'q6',  section:2, text:'ระบบช่วยเพิ่มความสะดวกในการคัดกรองผู้ป่วย' },
+            { id:'q7',  section:2, text:'ระบบช่วยลดระยะเวลาในการทำงาน' },
+            { id:'q8',  section:2, text:'ระบบช่วยลดความผิดพลาดในการบันทึกข้อมูล' },
+            { id:'q9',  section:2, text:'ระบบสามารถสรุปข้อมูลได้ถูกต้องและชัดเจน' },
+            { id:'q10', section:2, text:'ระบบช่วยเพิ่มประสิทธิภาพการดำเนินงานด้านสุขภาพชุมชน' },
+            { id:'q11', section:3, text:'AI สามารถวิเคราะห์ข้อมูลได้เหมาะสม' },
+            { id:'q12', section:3, text:'AI ช่วยสรุปข้อมูลได้เข้าใจง่าย' },
+            { id:'q13', section:3, text:'AI ช่วยสนับสนุนการตัดสินใจด้านสุขภาพได้ดี' },
+            { id:'q14', section:3, text:'ผลการวิเคราะห์ของ AI มีความน่าเชื่อถือ' },
+            { id:'q15', section:3, text:'AI ช่วยลดภาระงานของเจ้าหน้าที่และ อสม.' },
+            { id:'q16', section:4, text:'ระบบมีประโยชน์ต่อการดำเนินงานด้านสุขภาพชุมชน' },
+            { id:'q17', section:4, text:'ระบบช่วยเพิ่มคุณภาพการให้บริการประชาชน' },
+            { id:'q18', section:4, text:'ผู้ใช้งานมีความพึงพอใจต่อระบบโดยรวม' },
+            { id:'q19', section:4, text:'ผู้ใช้งานมีความต้องการใช้ระบบอย่างต่อเนื่อง' },
+            { id:'q20', section:4, text:'ผู้ใช้งานยินดีแนะนำระบบนี้ให้หน่วยงานอื่น' }
+        ];
+
+        const sectionNames = {
+            1: "ด้านที่ 1 · การออกแบบและการใช้งานระบบ",
+            2: "ด้านที่ 2 · ประสิทธิภาพของระบบคัดกรอง",
+            3: "ด้านที่ 3 · ความเหมาะสมของปัญญาประดิษฐ์ (AI)",
+            4: "ด้านที่ 4 · ประโยชน์และความพึงพอใจโดยรวม"
+        };
+
+        const sectionGradients = {
+            1: 'from-blue-500 to-cyan-400',
+            2: 'from-emerald-500 to-teal-400',
+            3: 'from-purple-500 to-pink-400',
+            4: 'from-orange-500 to-amber-400'
+        };
+
+        // ==========================================
+        // 2. QUESTIONS RENDER
+        // ==========================================
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            let currentSection = 0;
+            let html = '';
+            questionsList.forEach((q, index) => {
+                if (q.section !== currentSection) {
+                    html += `<div class="bg-blue-100 px-4 py-2 font-bold text-blue-800 rounded-t-lg mt-6 shadow-sm">${sectionNames[q.section]}</div>`;
+                    currentSection = q.section;
+                }
+                html += `
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-white p-4 border-b border-l border-r border-gray-200 ${index%2===0?'':'bg-gray-50'} hover:bg-blue-50 transition">
+                    <div class="mb-3 sm:mb-0 sm:pr-4 flex-1">
+                        <span class="font-semibold text-gray-700 mr-2">${index+1}.</span>${q.text} <span class="text-red-500">*</span>
+                    </div>
+                    <div class="likert-group w-full sm:w-auto">
+                        ${[1,2,3,4,5].map(v=>`<div class="likert-btn"><input type="radio" name="${q.id}" id="${q.id}_${v}" value="${v}" ${v===1?'required':''}><label for="${q.id}_${v}">${v}</label></div>`).join('')}
+                    </div>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        document.addEventListener('DOMContentLoaded', renderQuestions);
+
+        function toggleOtherStatus() {
+            const otherRadio = document.getElementById('s4');
+            const otherInput = document.getElementById('status_other');
+            if (otherRadio.checked) { otherInput.classList.remove('hide'); otherInput.required = true; }
+            else { otherInput.classList.add('hide'); otherInput.required = false; otherInput.value = ''; }
+        }
+
+        function switchView(view) {
+            ['form','dashboard','admin'].forEach(v => document.getElementById('view-'+v).classList.add('hide'));
+            document.getElementById('view-'+view).classList.remove('hide');
+            window.scrollTo(0,0);
+            if (view === 'dashboard') loadDashboardData();
+        }
+
+        function showNotify(msg, isError=false) {
+            const notify = document.getElementById('notification');
+            document.getElementById('notify-msg').innerText = msg;
+            notify.style.backgroundColor = isError ? '#ef4444' : '#10b981';
+            notify.classList.remove('translate-y-20','opacity-0');
+            setTimeout(() => notify.classList.add('translate-y-20','opacity-0'), 3000);
+        }
+
+        // ==========================================
+        // 3. FORM SUBMISSION
+        // ==========================================
+        function submitForm(e) {
+            e.preventDefault();
+            if(scriptUrl.includes('XXXXXXXXXXXXXX')){ alert("กรุณาใส่ Web App URL"); return; }
+            const formData = new FormData(e.target);
+            const dataObj = Object.fromEntries(formData.entries());
+            const recordId = document.getElementById('recordId').value;
+            const action = recordId ? 'update' : 'insert';
+            document.getElementById('submit-overlay').classList.remove('hide');
+            document.getElementById('submit-text').innerText = action==='update' ? 'กำลังอัปเดตข้อมูล...' : 'กำลังบันทึกข้อมูล...';
+            fetch(scriptUrl, {
+                method:'POST',
+                headers:{'Content-Type':'text/plain;charset=utf-8'},
+                body: JSON.stringify({action, data: dataObj})
+            })
+            .then(r=>r.json())
+            .then(data => {
+                document.getElementById('submit-overlay').classList.add('hide');
+                if(data.status==='success'){ showNotify(data.message); e.target.reset(); toggleOtherStatus(); if(action==='update') cancelEdit(); }
+                else showNotify('เกิดข้อผิดพลาด: '+data.message, true);
+            })
+            .catch(()=>{ document.getElementById('submit-overlay').classList.add('hide'); showNotify('การเชื่อมต่อล้มเหลว',true); });
+        }
+
+        // ==========================================
+        // 4. ADMIN
+        // ==========================================
+        function showAdminLogin(){ document.getElementById('login-modal').classList.remove('hide'); }
+        function checkLogin(){
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            if(user==='admin' && pass==='1234'){
+                document.getElementById('login-modal').classList.add('hide');
+                document.getElementById('login-pass').value='';
+                switchView('admin'); loadAdminData();
+            } else alert('Username หรือ Password ไม่ถูกต้อง');
+        }
+        function logoutAdmin(){ switchView('form'); }
+        function loadAdminData(){
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML='<tr><td colspan="6" class="text-center py-4">กำลังโหลดข้อมูล...</td></tr>';
+            fetch(scriptUrl).then(r=>r.json()).then(res=>{
+                allData=res.data||[]; renderAdminTable();
+            }).catch(()=>{ tbody.innerHTML='<tr><td colspan="6" class="text-center py-4 text-red-500">โหลดข้อมูลล้มเหลว</td></tr>'; });
+        }
+        function renderAdminTable(){
+            const tbody=document.getElementById('admin-table-body');
+            if(!allData.length){ tbody.innerHTML='<tr><td colspan="6" class="text-center py-4">ยังไม่มีข้อมูล</td></tr>'; return; }
+            let html='';
+            allData.forEach(row=>{
+                let answered=0;
+                for(let j=1;j<=20;j++) if(row['q'+j]) answered++;
+                const date=new Date(row.timestamp).toLocaleString('th-TH');
+                const rowClass=answered<20?'bg-red-50 text-red-700':'hover:bg-gray-50';
+                html+=`<tr class="${rowClass} cursor-pointer transition" onclick="editRecord('${row.id}')">
+                    <td class="py-2 px-4">${date}</td>
+                    <td class="py-2 px-4">${row.status}${row.status_other?' ('+row.status_other+')':''}</td>
+                    <td class="py-2 px-4">${row.gender}</td>
+                    <td class="py-2 px-4">${row.age}</td>
+                    <td class="py-2 px-4 text-center font-bold ${answered<20?'text-red-600':'text-green-600'}">${answered}/20</td>
+                    <td class="py-2 px-4 text-center"><button class="text-blue-600 hover:text-blue-800"><i class="fa-solid fa-edit"></i> แก้ไข</button></td>
+                </tr>`;
+            });
+            tbody.innerHTML=html;
+        }
+        function editRecord(id){
+            const record=allData.find(r=>r.id===id);
+            if(!record) return;
+            switchView('form');
+            document.getElementById('recordId').value=record.id;
+            document.getElementById('submitBtnText').innerText='อัปเดตข้อมูล (แก้ไข)';
+            document.getElementById('submitBtn').classList.replace('bg-blue-600','bg-orange-500');
+            document.getElementById('submitBtn').classList.replace('hover:bg-blue-700','hover:bg-orange-600');
+            document.getElementById('cancelEditBtn').classList.remove('hide');
+            const form=document.getElementById('researchForm');
+            form.reset();
+            if(record.gender) document.querySelector(`input[name="gender"][value="${record.gender}"]`).checked=true;
+            if(record.age) document.querySelector(`input[name="age"][value="${record.age}"]`).checked=true;
+            if(record.status) document.querySelector(`input[name="status"][value="${record.status}"]`).checked=true;
+            if(record.experience) document.querySelector(`input[name="experience"][value="${record.experience}"]`).checked=true;
+            if(record.status_other){ document.getElementById('status_other').value=record.status_other; toggleOtherStatus(); }
+            for(let i=1;i<=20;i++){
+                const val=record['q'+i];
+                if(val){ const radio=document.querySelector(`input[name="q${i}"][value="${val}"]`); if(radio) radio.checked=true; }
+            }
+            if(record.strength) form.querySelector('[name="strength"]').value=record.strength;
+            if(record.problem) form.querySelector('[name="problem"]').value=record.problem;
+            if(record.suggestion) form.querySelector('[name="suggestion"]').value=record.suggestion;
+            showNotify('โหลดข้อมูลสำหรับแก้ไขเรียบร้อยแล้ว');
+            window.scrollTo(0,0);
+        }
+        function cancelEdit(){
+            document.getElementById('researchForm').reset();
+            document.getElementById('recordId').value='';
+            document.getElementById('submitBtnText').innerText='บันทึกข้อมูลแบบสอบถาม';
+            document.getElementById('submitBtn').classList.replace('bg-orange-500','bg-blue-600');
+            document.getElementById('submitBtn').classList.replace('hover:bg-orange-600','hover:bg-blue-700');
+            document.getElementById('cancelEditBtn').classList.add('hide');
+            toggleOtherStatus(); window.scrollTo(0,0);
+        }
+
+        // ==========================================
+        // 5. DASHBOARD & STATISTICS
+        // ==========================================
+        function loadDashboardData(){
+            demoTablesHtml='';
+            document.getElementById('dashboard-loader').classList.remove('hide');
+            document.getElementById('dashboard-content').classList.add('hide');
+            fetch(scriptUrl).then(r=>r.json()).then(res=>{
+                allData=res.data||[];
+                calculateStats();
+                document.getElementById('dashboard-loader').classList.add('hide');
+                document.getElementById('dashboard-content').classList.remove('hide');
+            }).catch(()=>{ alert('โหลดข้อมูล Dashboard ไม่สำเร็จ'); document.getElementById('dashboard-loader').classList.add('hide'); });
+        }
+
+        function getInterpretation(mean){
+            if(mean>=4.51) return {text:'มากที่สุด', color:'text-emerald-600', cls:'interp-มากที่สุด'};
+            if(mean>=3.51) return {text:'มาก',       color:'text-blue-600',    cls:'interp-มาก'};
+            if(mean>=2.51) return {text:'ปานกลาง',  color:'text-yellow-600',  cls:'interp-ปานกลาง'};
+            if(mean>=1.51) return {text:'น้อย',      color:'text-orange-600',  cls:'interp-น้อย'};
+            return             {text:'น้อยที่สุด',   color:'text-red-600',     cls:'interp-น้อยที่สุด'};
+        }
+
+        /* Progress bar color by mean */
+        function barColor(mean){
+            if(mean>=4.51) return 'background:linear-gradient(90deg,#10b981,#06b6d4)';
+            if(mean>=3.51) return 'background:linear-gradient(90deg,#3b82f6,#06b6d4)';
+            if(mean>=2.51) return 'background:linear-gradient(90deg,#f59e0b,#fbbf24)';
+            return 'background:linear-gradient(90deg,#ef4444,#f97316)';
+        }
+
+        function calculateStats(){
+            const total=allData.length;
+            document.getElementById('dash-total').innerText=total;
+            if(!total) return;
+
+            const freqs={gender:{},age:{},status:{},experience:{}};
+            allData.forEach(row=>{
+                freqs.gender[row.gender]=(freqs.gender[row.gender]||0)+1;
+                freqs.age[row.age]=(freqs.age[row.age]||0)+1;
+                freqs.status[row.status]=(freqs.status[row.status]||0)+1;
+                freqs.experience[row.experience]=(freqs.experience[row.experience]||0)+1;
+            });
+
+            const maxStatus=Object.keys(freqs.status).reduce((a,b)=>freqs.status[a]>freqs.status[b]?a:b,'-');
+            document.getElementById('dash-main-user').innerText=maxStatus;
+
+            renderDemoTable('เพศ',freqs.gender,total,'fa-venus-mars','from-blue-400 to-cyan-400');
+            renderDemoTable('อายุ',freqs.age,total,'fa-cake-candles','from-purple-400 to-pink-400');
+            renderDemoTable('สถานะผู้ใช้งาน',freqs.status,total,'fa-id-badge','from-emerald-400 to-teal-400');
+            renderDemoTable('ประสบการณ์ดิจิทัล',freqs.experience,total,'fa-laptop-medical','from-orange-400 to-amber-400');
+
+            // Likert stats
+            let itemValues=Array(20).fill(null).map(()=>[]);
+            let overallSum=0, overallCount=0;
+            allData.forEach(row=>{
+                for(let i=1;i<=20;i++){
+                    const val=parseFloat(row['q'+i]);
+                    if(!isNaN(val)){ itemValues[i-1].push(val); overallSum+=val; overallCount++; }
+                }
+            });
+
+            let html='';
+            let currentSection=0;
+            questionsList.forEach((q,index)=>{
+                if(q.section!==currentSection){
+                    const grad=sectionGradients[q.section];
+                    html+=`<tr><td colspan="6" class="pt-4 pb-1 px-4">
+                        <div class="section-badge bg-gradient-to-r ${grad}">${sectionNames[q.section]}</div>
+                    </td></tr>`;
+                    currentSection=q.section;
+                }
+                const vals=itemValues[index];
+                const n=vals.length;
+                let mean=0,sd=0;
+                if(n>0){
+                    mean=vals.reduce((a,b)=>a+b,0)/n;
+                    if(n>1){ const variance=vals.reduce((a,b)=>a+Math.pow(b-mean,2),0)/(n-1); sd=Math.sqrt(variance); }
+                }
+                const interp=getInterpretation(mean);
+                const pct=n>0?((mean/5)*100).toFixed(0):0;
+                const bc=barColor(mean);
+
+                html+=`<tr class="stat-row border-b border-gray-100">
+                    <td class="py-3 px-4 text-center text-gray-400 text-sm font-bold">${index+1}</td>
+                    <td class="py-3 px-4 text-gray-700 text-sm">${q.text}</td>
+                    <td class="py-3 px-4 text-center font-extrabold text-gray-800">${n>0?mean.toFixed(2):'-'}</td>
+                    <td class="py-3 px-4 text-center text-gray-400 text-sm">${n>1?sd.toFixed(2):'-'}</td>
+                    <td class="py-3 px-4 hidden sm:table-cell">
+                        <div class="flex items-center gap-2">
+                            <div class="progress-bar-wrap flex-1">
+                                <div class="progress-bar-fill" style="${bc};width:${pct}%"></div>
+                            </div>
+                            <span class="text-xs text-gray-400 w-8">${pct}%</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                        <span class="interp-badge ${interp.cls}">${n>0?interp.text:'-'}</span>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('stat-table-body').innerHTML=html;
+
+            if(overallCount>0){
+                const totalMean=overallSum/overallCount;
+                document.getElementById('dash-mean').innerText=totalMean.toFixed(2);
+                const interp=getInterpretation(totalMean);
+                const interpEl=document.getElementById('dash-interp');
+                interpEl.innerText='แปลผล: '+interp.text;
+                interpEl.className='text-sm font-bold mt-1 '+interp.color;
+                let allVals=[];
+                itemValues.forEach(arr=>allVals=allVals.concat(arr));
+                const overVar=allVals.reduce((a,b)=>a+Math.pow(b-totalMean,2),0)/(allVals.length-1);
+                document.getElementById('dash-sd').innerText=Math.sqrt(overVar).toFixed(2);
+            }
+        }
+
+        let demoTablesHtml='';
+        function renderDemoTable(title, freqObj, total, icon='fa-chart-bar', grad='from-blue-400 to-cyan-400'){
+            if(demoTablesHtml==='') document.getElementById('demographic-tables').innerHTML='';
+            let maxVal=Math.max(...Object.values(freqObj));
+            let tbody='';
+            for(const [key,value] of Object.entries(freqObj)){
+                if(key && key!=='undefined'){
+                    const percent=((value/total)*100).toFixed(1);
+                    const barW=((value/maxVal)*100).toFixed(0);
+                    tbody+=`<tr class="demo-table">
+                        <td class="py-2 px-4 border-b text-sm text-gray-700">${key}</td>
+                        <td class="py-2 px-4 border-b text-right font-bold text-gray-800">${value}</td>
+                        <td class="py-2 px-4 border-b text-right text-gray-500 text-sm w-14">${percent}%</td>
+                        <td class="py-2 px-4 border-b w-28 hidden sm:table-cell">
+                            <div class="progress-bar-wrap">
+                                <div class="progress-bar-fill bg-gradient-to-r ${grad}" style="width:${barW}%"></div>
+                            </div>
+                        </td>
+                    </tr>`;
+                }
+            }
+            const table=`
+            <div class="demo-card bg-white">
+                <div class="demo-card-header flex items-center gap-2">
+                    <i class="fa-solid ${icon} text-white opacity-80"></i>
+                    <span>${title}</span>
+                </div>
+                <table class="w-full text-sm">
+                    <thead class="text-gray-500 bg-gray-50 text-xs uppercase tracking-wide">
+                        <tr>
+                            <th class="py-2 px-4 text-left">รายการ</th>
+                            <th class="py-2 px-4 text-right">จำนวน</th>
+                            <th class="py-2 px-4 text-right">ร้อยละ</th>
+                            <th class="py-2 px-4 hidden sm:table-cell"></th>
+                        </tr>
+                    </thead>
+                    <tbody>${tbody}</tbody>
+                </table>
+            </div>`;
+            demoTablesHtml+=table;
+            document.getElementById('demographic-tables').innerHTML=demoTablesHtml;
+        }
+    </script>
+</body>
+</html>
